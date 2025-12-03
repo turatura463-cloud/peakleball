@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pickleball Hub</title>
+  <style>
+    :root{--accent:#0ea5a4;--dark:#0b1220;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; color:var(--dark); background:#f8fafc}
+    header{background:white;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(11,18,32,0.06)}
+    .container{max-width:1100px;margin:0 auto;padding:20px}
+    nav{display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center;font-weight:700}
+    .brand .logo{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7dd3fc);display:flex;align-items:center;justify-content:center;color:white;font-weight:800}
+    .nav-links{display:flex;gap:14px}
+    a{color:inherit;text-decoration:none}
+    .btn{background:var(--accent);color:white;padding:8px 14px;border-radius:8px;display:inline-block}
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:center;padding:40px 0}
+    .hero h1{font-size:28px;margin:0 0 8px}
+    .hero p{color:var(--muted);margin:0 0 16px}
+    .card{background:white;border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(11,18,32,0.06)}
+    .search{display:flex;gap:8px;margin:16px 0}
+    input[type=text]{flex:1;padding:10px;border-radius:8px;border:1px solid #e6edf0}
+    .court-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+    .court{display:flex;flex-direction:column;gap:8px}
+    .court .thumb{height:140px;border-radius:8px;background-size:cover;background-position:center}
+    .meta{display:flex;align-items:center;justify-content:space-between}
+    .tags{color:var(--muted);font-size:13px}
+    .events{display:flex;flex-direction:column;gap:8px}
+    .event{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:8px;border:1px solid #eef2f4}
+    footer{padding:24px 0;color:var(--muted)}
+    @media(max-width:880px){.hero{grid-template-columns:1fr;}.nav-links{display:none}}
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.5);display:none;align-items:center;justify-content:center}
+    .modal{background:white;border-radius:12px;padding:18px;max-width:480px;width:100%}
+    label{display:block;font-size:13px;margin-bottom:6px}
+    input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6edf0;margin-bottom:12px}
+    .small{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="brand"><div class="logo">PB</div><div>Pickleball<span class="small">.hub</span></div></div>
+        <div class="nav-links">
+          <a href="#courts">Sân</a>
+          <a href="#events">Sự kiện</a>
+          <a href="#contact">Liên hệ</a>
+        </div>
+        <a class="btn" id="open-book">Đặt sân</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Pickleball Hub — Tìm sân, đặt giờ, tham gia sự kiện</h1>
+        <p>Tổng hợp sân pickleball gần bạn, schedule, và event. Dùng bản demo này để làm prototype hoặc mở rộng cho dự án thực tế.</p>
+        <div class="card">
+          <div class="search">
+            <input type="text" id="q" placeholder="Tìm theo tên sân, khu vực...">
+            <button class="btn" id="searchBtn">Tìm</button>
+          </div>
+          <div class="small">Gợi ý: gõ <strong>Hồ Chí Minh</strong>, <strong>Tân Bình</strong> hoặc <strong>Sân số 1</strong></div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h3>Sự kiện sắp tới</h3>
+          <div class="events" id="events"></div>
+          <hr style="margin:12px 0">
+          <h4>Quick book</h4>
+          <p class="small">Chọn sân, chọn ngày, và gửi yêu cầu đặt chỗ.</p>
+          <button class="btn" id="quickBook">Đặt ngay</button>
+        </div>
+      </aside>
+    </section>
+
+    <section id="courts" style="margin-top:18px">
+      <h2>Danh sách sân</h2>
+      <div class="court-grid" id="courtGrid"></div>
+    </section>
+
+    <section id="eventsSection" style="margin-top:24px">
+      <h2>Sự kiện & lớp học</h2>
+      <div id="eventCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px"></div>
+    </section>
+
+    <section id="contact" style="margin-top:24px">
+      <h2>Liên hệ</h2>
+      <div class="card" style="display:flex;gap:16px;flex-direction:column">
+        <div>Email: hello@pickleballhub.example</div>
+        <div>SĐT: 090-xxx-xxxx</div>
+        <div class="small">Demo này lưu bookings cục bộ (localStorage). Để triển khai thật, tích hợp backend (API) và thanh toán.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+      <div>© Pickleball Hub — Demo</div>
+      <div class="small">Thiết kế nhanh — muốn chuyển thành React/Next.js? Mình giúp được.</div>
+    </div>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal card">
+      <h3 id="modalTitle">Đặt sân</h3>
+      <form id="bookingForm">
+        <label for="courtSelect">Chọn sân</label>
+        <select id="courtSelect"></select>
+        <label for="date">Ngày</label>
+        <input type="date" id="date" required />
+        <label for="time">Giờ</label>
+        <input type="time" id="time" required />
+        <label for="name">Tên</label>
+        <input type="text" id="name" placeholder="Tên của bạn" required />
+        <label for="phone">SĐT</label>
+        <input type="text" id="phone" placeholder="09xxxxxxxx" required />
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" id="closeModal" class="btn" style="background:#e6eef0;color:var(--dark)">Hủy</button>
+          <button class="btn">Gửi đặt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Sample data (demo) — bạn có thể thay thế bằng API call
+    const courts = [
+      {id:1,name:'Sân Pickle 1 - Quận 1',area:'Quận 1, TP HCM',thumb:'https://images.unsplash.com/photo-1599058917210-7a7b7b7d8c3a?auto=format&fit=crop&w=800&q=60',price:150000},
+      {id:2,name:'Sân Green Court - Tân Bình',area:'Tân Bình, TP HCM',thumb:'https://images.unsplash.com/photo-1526406915892-59a9a1e8f8e8?auto=format&fit=crop&w=800&q=60',price:120000},
+      {id:3,name:'Sân Bình Thạnh Arena',area:'Bình Thạnh, TP HCM',thumb:'https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?auto=format&fit=crop&w=800&q=60',price:100000},
+      {id:4,name:'Sân Nhà Văn Hóa - Quận 3',area:'Quận 3, TP HCM',thumb:'https://images.unsplash.com/photo-1508780709619-79562169bc64?auto=format&fit=crop&w=800&q=60',price:80000}
+    ];
+
+    const events = [
+      {id:1,title:'Giải giao hữu cuối tháng',date:'2025-12-20',spots:16},
+      {id:2,title:'Lớp cơ bản cho newbie',date:'2025-12-07',spots:8},
+      {id:3,title:'Buổi tập kỹ thuật: volley & dink',date:'2025-12-14',spots:12}
+    ];
+
+    // render courts
+    function renderCourts(list){
+      const grid = document.getElementById('courtGrid'); grid.innerHTML='';
+      list.forEach(c => {
+        const el = document.createElement('div'); el.className='card court';
+        el.innerHTML = `
+          <div class="thumb" style="background-image:url(${c.thumb})"></div>
+          <div>
+            <div style="font-weight:700">${c.name}</div>
+            <div class="tags">${c.area} • Giá: ${formatVND(c.price)}</div>
+          </div>
+          <div class="meta">
+            <div class="tags">Sẵn có: 08:00 - 22:00</div>
+            <div><button class="btn" data-id="${c.id}" onclick="openBooking(${c.id})">Đặt</button></div>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    function renderEvents(){
+      const ev = document.getElementById('events'); ev.innerHTML='';
+      events.slice(0,3).forEach(e => {
+        const d = document.createElement('div'); d.className='event';
+        d.innerHTML = `<div>${e.title}<div class="small">${e.date}</div></div><div class="small">Chỗ: ${e.spots}</div>`;
+        ev.appendChild(d);
+      });
+
+      const evCards = document.getElementById('eventCards'); evCards.innerHTML='';
+      events.forEach(e=>{
+        const c = document.createElement('div'); c.className='card';
+        c.innerHTML = `<div style="font-weight:700">${e.title}</div><div class="small">${e.date} • Chỗ: ${e.spots}</div><div style="margin-top:8px"><button class="btn" onclick="alert('Đăng ký demo: ${e.title}')">Đăng ký</button></div>`;
+        evCards.appendChild(c);
+      });
+    }
+
+    function formatVND(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '₫'}
+
+    // Search
+    document.getElementById('searchBtn').addEventListener('click', ()=>{
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      if(!q) renderCourts(courts); else {
+        const filtered = courts.filter(c=> c.name.toLowerCase().includes(q) || c.area.toLowerCase().includes(q));
+        renderCourts(filtered);
+      }
+    });
+
+    // Modal & booking
+    const modal = document.getElementById('modal');
+    const courtSelect = document.getElementById('courtSelect');
+    function fillCourtSelect(){
+      courtSelect.innerHTML = courts.map(c=>`<option value="${c.id}">${c.name} — ${c.area}</option>`).join('');
+    }
+
+    function openBooking(id){
+      fillCourtSelect();
+      if(id) courtSelect.value = id;
+      modal.style.display='flex';
+      document.getElementById('modalTitle').innerText = 'Đặt sân';
+    }
+    document.getElementById('open-book').addEventListener('click', ()=>openBooking());
+    document.getElementById('quickBook').addEventListener('click', ()=>openBooking(courts[0].id));
+    document.getElementById('closeModal').addEventListener('click', ()=>modal.style.display='none');
+
+    document.getElementById('bookingForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const data = {
+        courtId: +courtSelect.value,
+        date: document.getElementById('date').value,
+        time: document.getElementById('time').value,
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value
+      };
+      if(!data.date || !data.time){alert('Vui lòng chọn ngày và giờ'); return}
+      saveBooking(data);
+      modal.style.display='none';
+      alert('Đã lưu yêu cầu đặt sân (demo). Kiểm tra trong localStorage.');
+    });
+
+    function saveBooking(b){
+      const key = 'pb_bookings_demo';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      list.push(Object.assign({id:Date.now()}, b));
+      localStorage.setItem(key, JSON.stringify(list));
+      console.log('bookings', list);
+    }
+
+    // init
+    renderCourts(courts);
+    renderEvents();
+    fillCourtSelect();
+
+    // close modal on backdrop click
+    modal.addEventListener('click', (ev)=>{ if(ev.target===modal) modal.style.display='none' })
+  </script>
+</body>
+</html>
